@@ -2,27 +2,21 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 
-import {
-    useAppDispatch,
-    useAppSelector
-} from "../app/hooks";
-
-import { loginUser } from "../feature/auth/authslice";
+import {useAppDispatch,useAppSelector} from "../app/hooks";
+import { loginUser } from "../feature/auth/authSlice";
+import { Link } from "react-router-dom";
+import {clearError} from "../feature/auth/authSlice";
 
 function Login() {
 
     const dispatch = useAppDispatch();
-
     const { loading, error } = useAppSelector(
         (state) => state.auth
     );
-
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-
         dispatch(loginUser({
             email,
             password
@@ -31,16 +25,13 @@ function Login() {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-100">
-
             <form
                 onSubmit={handleSubmit}
                 className="w-full max-w-md bg-white p-8 rounded-lg shadow-md"
             >
-
                 <h1 className="text-2xl font-bold mb-6 text-center">
                     User Management System
                 </h1>
-
                 <div className="mb-4">
                     <label className="block mb-2">
                         Email
@@ -84,6 +75,17 @@ function Login() {
                 >
                     {loading ? "Logging in..." : "Login"}
                 </button>
+                <p className="text-center mt-4 text-sm">
+    Don't have an account?{" "}
+
+    <Link
+        to="/register"
+        onClick={() => dispatch(clearError())}
+        className="text-blue-600"
+    >
+        Register
+    </Link>
+</p>
 
             </form>
 

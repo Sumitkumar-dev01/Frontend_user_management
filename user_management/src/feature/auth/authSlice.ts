@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import axiosInstance from "../../config/axios";
 
+// Types
 type Role = "SUPER_ADMIN" | "ADMIN" | "USER";
 
 interface User {
@@ -25,6 +26,14 @@ interface AuthState {
     error: string | null;
 }
 
+
+interface RegisterCredentials {
+    name: string;
+    email: string;
+    password: string;
+}
+
+// Initial State
 const initialState: AuthState = {
     user: null,
     isAuthenticated: false,
@@ -88,68 +97,7 @@ export const getMe = createAsyncThunk<
     }
 );
 
-const authSlice = createSlice({
-    name: "auth",
-    initialState,
-
-    reducers: {
-        clearError: (state) => {
-            state.error = null;
-        }
-    },
-
-    extraReducers: (builder) => {
-        builder
-
-            // Login
-            .addCase(loginUser.pending, (state) => {
-                state.loading = true;
-                state.error = null;
-            })
-
-            .addCase(loginUser.fulfilled, (state, action) => {
-                state.loading = false;
-                state.user = action.payload;
-                state.isAuthenticated = true;
-                state.isInitialized = true;
-            })
-
-            .addCase(loginUser.rejected, (state, action) => {
-                state.loading = false;
-                state.user = null;
-                state.isAuthenticated = false;
-                state.error = action.payload || "Login failed";
-            })
-
-            // Get Me
-            .addCase(getMe.pending, (state) => {
-                state.isInitialized = false;
-            })
-
-            .addCase(getMe.fulfilled, (state, action) => {
-                state.user = action.payload;
-                state.isAuthenticated = true;
-                state.isInitialized = true;
-            })
-
-            .addCase(getMe.rejected, (state) => {
-                state.user = null;
-                state.isAuthenticated = false;
-                state.isInitialized = true;
-            });
-
-
-            
-    }
-});
-
-export const { clearError } = authSlice.actions;
-
-export default authSlice.reducer;
-
-
-
-
+// Logout API
 export const logoutUser = createAsyncThunk<
     void,
     void,
@@ -173,62 +121,148 @@ export const logoutUser = createAsyncThunk<
     }
 );
 
-extraReducers: (builder) => {
-    builder
 
-        // Login
-        .addCase(loginUser.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
+// Register API
+export const registerUser = createAsyncThunk<
+    User,
+    RegisterCredentials,
+    { rejectValue: string }
+>(
+    "auth/register",
+    async (credentials, { rejectWithValue }) => {
+        try {
+            const response = await axiosInstance.post(
+                "/auth/register",
+                credentials
+            );
 
-        .addCase(loginUser.fulfilled, (state, action) => {
+            return response.data.data;
+
+        } catch (error) {
+            if (axios.isAxiosError(error)) {
+                return rejectWithValue(
+                    error.response?.data?.message ||
+                    "Registration failed"
+                );
+            }
+
+            return rejectWithValue("Something went wrong");
+        }
+    }
+);
+
+// Auth Slice
+const authSlice = createSlice({
+    name: "auth",
+    initialState,
+
+  reducers: {
+    clearError: (state) => {
+        state.error = null;
+    },
+
+    clearAuth: (state) => {
+        state.user = null;
+        state.isAuthenticated = false;
+        state.isInitialized = true;
+        state.loading = false;
+        state.error = null;
+    }
+},
+
+    extraReducers: (builder) => {
+        builder
+
+           
+            // LOGIN
+           
+
+            .addCase(loginUser.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+
+            .addCase(loginUser.fulfilled, (state, action) => {
+                state.loading = false;
+                state.user = action.payload;
+                state.isAuthenticated = true;
+                state.isInitialized = true;
+                state.error = null;
+            })
+
+            .addCase(loginUser.rejected, (state, action) => {
+                state.loading = false;
+                state.user = null;
+                state.isAuthenticated = false;
+                state.isInitialized = true;
+                state.error = action.payload || "Login failed";
+            })
+
+            
+            // GET ME
+          
+
+            .addCase(getMe.pending, (state) => {
+                state.isInitialized = false;
+            })
+
+            .addCase(getMe.fulfilled, (state, action) => {
+                state.user = action.payload;
+                state.isAuthenticated = true;
+                state.isInitialized = true;
+                state.error = null;
+            })
+
+            .addCase(getMe.rejected, (state) => {
+                state.user = null;
+                state.isAuthenticated = false;
+                state.isInitialized = true;
+            })
+
+            // Registration
+            .addCase(registerUser.pending, (state) => {
+                state.loading = true;
+                state.error = null;
+            })
+
+            .addCase(registerUser.fulfilled, (state) => {
+                state.loading = false;
+                state.error = null;
+            })
+
+            .addCase(registerUser.rejected, (state, action) => {
             state.loading = false;
-            state.user = action.payload;
-            state.isAuthenticated = true;
-            state.isInitialized = true;
-        })
+            state.error = action.payload || "Registration failed";
+            })
 
-        .addCase(loginUser.rejected, (state, action) => {
-            state.loading = false;
-            state.user = null;
-            state.isAuthenticated = false;
-            state.error = action.payload || "Login failed";
-        })
+      
+            // LOGOUT
+            .addCase(logoutUser.pending, (state) => {
+                console.log("extrareducers executed"); 
+                state.loading = true;
+                state.error = null;
+            })
 
-        // Get Me
-        .addCase(getMe.pending, (state) => {
-            state.isInitialized = false;
-        })
+            .addCase(logoutUser.fulfilled, (state) => {
+                state.loading = false;
+                state.user = null;
+                state.isAuthenticated = false;
+                state.isInitialized = true;
+                state.error = null;
+            })
 
-        .addCase(getMe.fulfilled, (state, action) => {
-            state.user = action.payload;
-            state.isAuthenticated = true;
-            state.isInitialized = true;
-        })
+            .addCase(logoutUser.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.payload || "Logout failed";
+            });
 
-        .addCase(getMe.rejected, (state) => {
-            state.user = null;
-            state.isAuthenticated = false;
-            state.isInitialized = true;
-        })
+            
+    }
+});
 
-        // Logout
-        .addCase(logoutUser.pending, (state) => {
-            state.loading = true;
-            state.error = null;
-        })
 
-        .addCase(logoutUser.fulfilled, (state) => {
-            state.loading = false;
-            state.user = null;
-            state.isAuthenticated = false;
-            state.isInitialized = true;
-            state.error = null;
-        })
+// Export actions
+export const { clearError, clearAuth } = authSlice.actions;
 
-        .addCase(logoutUser.rejected, (state, action) => {
-            state.loading = false;
-            state.error = action.payload || "Logout failed";
-        });
-}
+// Export reducer
+export default authSlice.reducer;

@@ -1,22 +1,32 @@
-import {
-    useAppDispatch,
-    useAppSelector
-} from "../app/hooks";
-
-import { logoutUser } from "../feature/auth/authslice";
+import { useNavigate } from "react-router-dom";
+import { store } from "../app/store";
+import {useAppDispatch,useAppSelector} from "../app/hooks";
+import {logoutUser,clearAuth} from "../feature/auth/authSlice";
 
 function Navbar() {
 
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
 
     const { user, loading, error } = useAppSelector(
         (state) => state.auth
     );
 
-    const handleLogout = () => {
-        dispatch(logoutUser());
-    };
+    const handleLogout = async () => {
+    try {
+        await dispatch(logoutUser()).unwrap();
 
+        dispatch(clearAuth());
+
+        console.log("After logout:", store.getState().auth);
+
+        navigate("/login", { replace: true });
+
+    } catch (error) {
+        console.error("Logout failed:", error);
+    }
+};
+        
     return (
         <nav className="bg-gray-900 text-white p-4">
 
@@ -33,6 +43,7 @@ function Navbar() {
                 </div>
 
                 <button
+                    type="button"
                     onClick={handleLogout}
                     disabled={loading}
                     className="bg-red-600 px-4 py-2 rounded disabled:opacity-50"
@@ -43,7 +54,9 @@ function Navbar() {
             </div>
 
             {error && (
-                <p className="mt-2 text-red-300">{error}</p>
+                <p className="mt-2 text-red-300">
+                    {error}
+                </p>
             )}
 
         </nav>
