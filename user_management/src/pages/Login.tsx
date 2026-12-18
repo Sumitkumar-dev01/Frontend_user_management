@@ -1,96 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
+import AuthLayout from "../components/AuthLayout";
+import PasswordField from "../components/PasswordField";
+import { clearError, loginUser } from "../feature/auth/authSlice";
 
-
-import {useAppDispatch,useAppSelector} from "../app/hooks";
-import { loginUser } from "../feature/auth/authSlice";
-import { Link } from "react-router-dom";
-import {clearError} from "../feature/auth/authSlice";
-
-function Login() {
-
+export default function Login() {
     const dispatch = useAppDispatch();
-    const { loading, error } = useAppSelector(
-        (state) => state.auth
-    );
+    const { state } = useLocation();
+    const { loading, error } = useAppSelector(current => current.auth);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        dispatch(loginUser({
-            email,
-            password
-        }));
-    };
+
+    useEffect(() => { dispatch(clearError()); }, [dispatch]);
+
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!loading) void dispatch(loginUser({ email: email.trim(), password }));
+    }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100">
-            <form
-                onSubmit={handleSubmit}
-                className="w-full max-w-md bg-white p-8 rounded-lg shadow-md"
-            >
-                <h1 className="text-2xl font-bold mb-6 text-center">
-                    User Management System
-                </h1>
-                <div className="mb-4">
-                    <label className="block mb-2">
-                        Email
-                    </label>
-
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter your email"
-                        className="w-full border rounded p-3"
-                        required
-                    />
+        <AuthLayout title="Sign in" description="Use your account email to open your dashboard.">
+            <form onSubmit={handleSubmit} className="auth-form">
+                {state?.passwordReset === true && <p role="status" className="feedback success">Password reset. Sign in with your new password.</p>}
+                <div className="field">
+                    <label htmlFor="login-email">Email address</label>
+                    <input id="login-email" type="email" autoComplete="username" placeholder="you@example.com"
+                        value={email} onChange={event => setEmail(event.target.value)} required />
                 </div>
-
-                <div className="mb-4">
-                    <label className="block mb-2">
-                        Password
-                    </label>
-
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
-                        className="w-full border rounded p-3"
-                        required
-                    />
-                </div>
-
-                {error && (
-                    <p className="text-red-600 mb-4">
-                        {error}
-                    </p>
-                )}
-
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-blue-600 text-white p-3 rounded hover:bg-blue-700 disabled:opacity-50"
-                >
-                    {loading ? "Logging in..." : "Login"}
-                </button>
-                <p className="text-center mt-4 text-sm">
-    Don't have an account?{" "}
-
-    <Link
-        to="/register"
-        onClick={() => dispatch(clearError())}
-        className="text-blue-600"
-    >
-        Register
-    </Link>
-</p>
-
+                <PasswordField id="login-password" label="Password" autoComplete="current-password"
+                    value={password} onChange={event => setPassword(event.target.value)} required />
+                <Link className="auth-help-link" to="/forgot-password">Forgot password?</Link>
+                {error && <p role="alert" className="feedback error">{error}</p>}
+                <button className="button primary" type="submit" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</button>
             </form>
-
-        </div>
+            <p className="auth-footer">New here? <Link to="/register">Create an account</Link></p>
+        </AuthLayout>
     );
 }
-
-export default Login;

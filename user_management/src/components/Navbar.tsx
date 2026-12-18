@@ -1,66 +1,44 @@
-import { useNavigate } from "react-router-dom";
-import { store } from "../app/store";
-import {useAppDispatch,useAppSelector} from "../app/hooks";
-import {logoutUser,clearAuth} from "../feature/auth/authSlice";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
+import { logoutUser } from "../feature/auth/authSlice";
 
-function Navbar() {
+const roleLabels = { SUPER_ADMIN: "Super admin", ADMIN: "Admin", USER: "User" };
 
+export default function Navbar() {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const { user, loading, error } = useAppSelector(state => state.auth);
+    const route = user?.role === "SUPER_ADMIN"
+        ? { path: "/super-admin", label: "Administrators" }
+        : user?.role === "ADMIN"
+            ? { path: "/admin", label: "Users" }
+            : { path: "/user", label: "My account" };
 
-    const { user, loading, error } = useAppSelector(
-        (state) => state.auth
-    );
-
-    const handleLogout = async () => {
-    try {
-        await dispatch(logoutUser()).unwrap();
-
-        dispatch(clearAuth());
-
-        console.log("After logout:", store.getState().auth);
-
-        navigate("/login", { replace: true });
-
-    } catch (error) {
-        console.error("Logout failed:", error);
+    async function handleLogout() {
+        const result = await dispatch(logoutUser());
+        if (logoutUser.fulfilled.match(result)) navigate("/login", { replace: true });
     }
-};
-        
+
     return (
-        <nav className="bg-gray-900 text-white p-4">
-
-            <div className="flex justify-between items-center">
-
-                <div>
-                    <h1 className="text-xl font-bold">
-                        User Management System
-                    </h1>
-
-                    <p className="text-sm text-gray-300">
-                        {user?.email} | {user?.role}
-                    </p>
+        <aside className="workspace-nav">
+            <NavLink to={route.path} className="brand">
+                <span className="brand-mark" aria-hidden="true">U</span>
+                <span>User Management</span>
+            </NavLink>
+            <nav aria-label="Workspace navigation">
+                <NavLink to={route.path} className="workspace-nav-link">{route.label}</NavLink>
+            </nav>
+            <div className="workspace-profile">
+                <div className="avatar" aria-hidden="true">{(user?.name || user?.email || "U").charAt(0).toUpperCase()}</div>
+                <div className="workspace-profile-text">
+                    <span>{user?.role ? roleLabels[user.role] : "Account"}</span>
+                    <span title={user?.email}>{user?.email}</span>
                 </div>
-
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    disabled={loading}
-                    className="bg-red-600 px-4 py-2 rounded disabled:opacity-50"
-                >
-                    {loading ? "Logging out..." : "Logout"}
-                </button>
-
             </div>
-
-            {error && (
-                <p className="mt-2 text-red-300">
-                    {error}
-                </p>
-            )}
-
-        </nav>
+            <button type="button" onClick={handleLogout} disabled={loading} className="button nav-logout">
+                {loading ? "Signing out…" : "Sign out"}
+            </button>
+            {error && <p role="alert" className="nav-error">{error}</p>}
+        </aside>
     );
 }
-
-export default Navbar;

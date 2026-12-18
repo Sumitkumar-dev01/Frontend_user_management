@@ -1,37 +1,26 @@
 import Navbar from "../components/Navbar";
 import { useAppSelector } from "../app/hooks";
 
-function UserDashboard() {
-
-    const { user } = useAppSelector(
-        (state) => state.auth
-    );
+export default function UserDashboard() {
+    const user = useAppSelector(state => state.auth.user);
 
     return (
-        <div className="min-h-screen bg-gray-100">
-
+        <div className="workspace-layout">
             <Navbar />
-
-            <div className="p-8">
-
-                <h1 className="text-3xl font-bold mb-5">
-                    User Dashboard
-                </h1>
-
-                <div className="bg-white p-6 rounded shadow">
-
-                    <p>User ID: {user?.id}</p>
-
-                    <p>Email: {user?.email}</p>
-
-                    <p>Role: {user?.role}</p>
-
-                </div>
-
-            </div>
-
+            <main className="workspace-content">
+                <header className="workspace-heading">
+                    <div><h1>My account</h1><p>View the details associated with your sign-in.</p></div>
+                </header>
+                <section className="workspace-card account-card" aria-labelledby="account-details">
+                    <h2 id="account-details">Account details</h2>
+                    <dl>
+                        {user?.name && <div><dt>Name</dt><dd>{user.name}</dd></div>}
+                        <div><dt>Email address</dt><dd>{user?.email}</dd></div>
+                        <div><dt>Account ID</dt><dd>{user?.id}</dd></div>
+                        <div><dt>Account role</dt><dd>Regular user</dd></div>
+                    </dl>
+                </section>
+            </main>
         </div>
     );
 }
-
-export default UserDashboard;

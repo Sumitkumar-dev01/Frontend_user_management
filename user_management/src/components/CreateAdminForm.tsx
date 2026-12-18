@@ -6,12 +6,9 @@ import {
     useAppSelector
 } from "../app/hooks";
 
-import {
-    createAdmin,
-    getAllAdmins
-} from "../feature/admin/adminSlice";
+import { createAdmin } from "../feature/admin/adminSlice";
 
-function CreateAdminForm() {
+function CreateAdminForm({ onCreated }: { onCreated: () => void }) {
 
     const dispatch = useAppDispatch();
 
@@ -45,8 +42,7 @@ function CreateAdminForm() {
             setEmail("");
             setPassword("");
 
-            // Refresh administrators table
-            dispatch(getAllAdmins());
+            onCreated();
 
         } catch (error) {
             console.error("Admin creation failed:", error);
@@ -54,7 +50,7 @@ function CreateAdminForm() {
     };
 
     return (
-        <div className="bg-white rounded-lg shadow p-6 mt-6">
+        <div className="workspace-card workspace-form mt-6">
 
             <h2 className="text-xl font-bold mb-5">
                 Create Administrator
@@ -65,29 +61,29 @@ function CreateAdminForm() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                     <div>
-                        <label className="block mb-2">
-                            Full Name
+                        <label htmlFor="create-admin-name" className="block mb-2">
+                            Full name
                         </label>
 
                         <input
-                            type="text"
+                            type="text" id="create-admin-name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Enter name"
                             className="w-full border rounded p-3"
                             minLength={2}
-                            maxLength={100}
+
                             required
                         />
                     </div>
 
                     <div>
-                        <label className="block mb-2">
+                        <label htmlFor="create-admin-email" className="block mb-2">
                             Email
                         </label>
 
                         <input
-                            type="email"
+                            type="email" id="create-admin-email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="Enter email"
@@ -97,18 +93,18 @@ function CreateAdminForm() {
                     </div>
 
                     <div>
-                        <label className="block mb-2">
+                        <label htmlFor="create-admin-password" className="block mb-2">
                             Password
                         </label>
 
                         <input
-                            type="password"
+                            type="password" id="create-admin-password" autoComplete="new-password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Enter password"
                             className="w-full border rounded p-3"
                             minLength={8}
-                            maxLength={64}
+                            maxLength={15}
                             required
                         />
                     </div>
@@ -116,18 +112,18 @@ function CreateAdminForm() {
                 </div>
 
                 <p className="text-sm text-gray-500 mt-3">
-                    Password must contain uppercase, lowercase,
+                    Use 8–15 characters with uppercase, lowercase,
                     number and special character.
                 </p>
 
                 {createError && (
-                    <p className="text-red-600 mt-4">
+                    <p role="alert" className="feedback error mt-4">
                         {createError}
                     </p>
                 )}
 
                 {success && (
-                    <p className="text-green-600 mt-4">
+                    <p role="status" className="feedback success mt-4">
                         {success}
                     </p>
                 )}
@@ -135,7 +131,7 @@ function CreateAdminForm() {
                 <button
                     type="submit"
                     disabled={creating}
-                    className="mt-4 bg-blue-600 text-white px-6 py-3 rounded hover:bg-blue-700 disabled:opacity-50"
+                    className="button primary mt-4"
                 >
                     {creating ? "Creating..." : "Create Admin"}
                 </button>

@@ -1,9 +1,11 @@
 import { useEffect } from "react";
-import {Routes,Route,Navigate} from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import {useAppDispatch,useAppSelector} from "./app/hooks";
 import { getMe } from "./feature/auth/authSlice";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import UserDashboard from "./pages/UserDashboard";
@@ -13,14 +15,16 @@ import ProtectedRoute from "./components/ProtectedRoute";
 function App() {
 
     const dispatch = useAppDispatch();
+    const { pathname } = useLocation();
+    const isPasswordRecovery = /^\/(forgot-password|reset-password)\/?$/i.test(pathname);
 
     const {user,isAuthenticated,isInitialized} = useAppSelector((state) => state.auth);
 
     useEffect(() => {
-        dispatch(getMe());
-    }, [dispatch]);
+        if (!isPasswordRecovery) dispatch(getMe());
+    }, [dispatch, isPasswordRecovery]);
 
-    if (!isInitialized) {
+    if (!isInitialized && !isPasswordRecovery) {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 Checking authentication...
@@ -83,6 +87,9 @@ function App() {
                         : <Login />
                 }
             />
+
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
 
             {/* Super Admin Route */}
             <Route

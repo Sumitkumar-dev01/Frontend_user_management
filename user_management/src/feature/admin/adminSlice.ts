@@ -1,31 +1,8 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../../config/axios";
-
-interface Admin {
-    id: number;
-    name: string;
-    email: string;
-    role: "ADMIN";
-    isVerified: boolean;
-    isActive: boolean;
-    createdAt: string;
-    updatedAt: string;
-}
-
-interface Pagination {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
-}
-
-interface GetAdminsResponse {
-    admins: Admin[];
-    pagination: Pagination;
-}
+import type { Pagination } from "../../components/PaginationControls";
+import { adminError, listAdmins } from "./adminApi";
+import type { Admin, AdminFields, AdminListQuery } from "./adminApi";
 
 interface AdminState {
     admins: Admin[];
@@ -34,12 +11,7 @@ interface AdminState {
     error: string | null;
     creating: boolean;
     createError: string | null;
-}
-
-interface CreateAdminCredentials {
-    name: string;
-    email: string;
-    password: string;
+    listRequestId: string | null;
 }
 
 const initialState: AdminState = {
@@ -48,62 +20,28 @@ const initialState: AdminState = {
     loading: false,
     error: null,
     creating: false,
-    createError: null
+    createError: null,
+    listRequestId: null
 };
 
-// Get All Admins API
 export const getAllAdmins = createAsyncThunk<
-    GetAdminsResponse,
-    void,
-    { rejectValue: string }
->(
-    "admin/getAllAdmins",
-    async (_, { rejectWithValue }) => {
-        try {
-            const response = await axiosInstance.get("/admins");
-
-            return {
-                admins: response.data.data,
-                pagination: response.data.pagination
-            };
-
-        } catch (error) {
-            if (axios.isAxiosError(error)) {
-                return rejectWithValue(
-                    error.response?.data?.message ||
-                    "Failed to fetch admins"
-                );
-            }
-
-            return rejectWithValue("Something went wrong");
-        }
+    Awaited<ReturnType<typeof listAdmins>>, AdminListQuery, { rejectValue: string }
+>("admin/getAllAdmins", async (query, { signal, rejectWithValue }) => {
+    try {
+        return await listAdmins(query, signal);
+    } catch (error) {
+        return rejectWithValue(adminError(error, "Failed to fetch admins."));
     }
-);
+});
 
-export const createAdmin = createAsyncThunk<
-    Admin,
-    CreateAdminCredentials,
-    { rejectValue: string }
->(
+export const createAdmin = createAsyncThunk<Admin, AdminFields, { rejectValue: string }>(
     "admin/createAdmin",
     async (credentials, { rejectWithValue }) => {
         try {
-            const response = await axiosInstance.post(
-                "/admins",
-                credentials
-            );
-
-            return response.data.data;
-
+            const { data } = await axiosInstance.post<{ data: Admin }>("/admins", credentials);
+            return data.data;
         } catch (error) {
-            if (axios.isAxiosError(error)) {
-                return rejectWithValue(
-                    error.response?.data?.message ||
-                    "Failed to create admin"
-                );
-            }
-
-            return rejectWithValue("Something went wrong");
+            return rejectWithValue(adminError(error, "Failed to create admin."));
         }
     }
 );
@@ -111,52 +49,37 @@ export const createAdmin = createAsyncThunk<
 const adminSlice = createSlice({
     name: "admin",
     initialState,
-
-    reducers: {
-        clearAdminError: (state) => {
-            state.error = null;
-        }
-    },
-
-    extraReducers: (builder) => {
+    reducers: {},
+    extraReducers: builder => {
         builder
-            // Create Admin
-.addCase(createAdmin.pending, (state) => {
-    state.creating = true;
-    state.createError = null;
-})
-
-.addCase(createAdmin.fulfilled, (state) => {
-    state.creating = false;
-    state.createError = null;
-})
-
-.addCase(createAdmin.rejected, (state, action) => {
-    state.creating = false;
-    state.createError =
-        action.payload || "Failed to create admin";
-})
-
-            // Get All Admins
-            .addCase(getAllAdmins.pending, (state) => {
+            .addCase(createAdmin.pending, state => {
+                state.creating = true;
+                state.createError = null;
+            })
+            .addCase(createAdmin.fulfilled, state => {
+                state.creating = false;
+            })
+            .addCase(createAdmin.rejected, (state, action) => {
+                state.creating = false;
+                state.createError = action.payload || "Failed to create admin.";
+            })
+            .addCase(getAllAdmins.pending, (state, action) => {
+                state.listRequestId = action.meta.requestId;
                 state.loading = true;
                 state.error = null;
             })
-
             .addCase(getAllAdmins.fulfilled, (state, action) => {
+                if (state.listRequestId !== action.meta.requestId) return;
                 state.loading = false;
                 state.admins = action.payload.admins;
                 state.pagination = action.payload.pagination;
             })
-
             .addCase(getAllAdmins.rejected, (state, action) => {
+                if (state.listRequestId !== action.meta.requestId) return;
                 state.loading = false;
-                state.error =
-                    action.payload || "Failed to fetch admins";
+                if (!action.meta.aborted) state.error = action.payload || "Failed to fetch admins.";
             });
     }
 });
-
-export const { clearAdminError } = adminSlice.actions;
 
 export default adminSlice.reducer;
