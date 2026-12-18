@@ -6,4 +6,4 @@ Super admins manage administrator accounts, admins manage regular users, and reg
 
 **Stack** · React, TypeScript, Vite, Redux Toolkit, React Router, Axios, Tailwind CSS
 
-[Frontend setup and demo walkthrough](./user_management/README.md) · [Backend repository](https://github.com/Sumitkumar-dev01/User_management)
+[Frontend setup and features](./user_management/README.md) · [Backend repository](https://github.com/Sumitkumar-dev01/User_management)

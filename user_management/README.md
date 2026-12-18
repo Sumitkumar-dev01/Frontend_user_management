@@ -62,9 +62,3 @@ Open [http://localhost:5173/login](http://localhost:5173/login). Use an existing
 | `/super-admin` | Administrator directory |
 | `/admin` | Regular-user directory |
 | `/user` | My account |
-
-## Interview demo
-
-1. Sign in as super admin and create an administrator. Show the details panel and an update confirmation.
-2. Sign in as that administrator. Search for a regular user, change the page size, and move between pages to show server-side pagination.
-3. Use a demo account with an inbox you control to request a password reset. Open the email link, choose a new password, and sign in again.

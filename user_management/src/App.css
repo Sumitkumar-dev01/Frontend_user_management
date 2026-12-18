@@ -223,3 +223,50 @@
 .button.dialog-danger:hover { background: #85182c; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-.4rem); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .success-toast { animation: none; } }
+
+.landing { min-height: 100vh; background: #f4f7f5; }
+.landing-header, .landing-main { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+.landing-header {
+    min-height: 5.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--line);
+}
+.landing-secondary { border-color: #aabeb4; background: #fff; color: var(--ink); }
+.landing-secondary:hover { background: #e8f6ed; }
+.landing-main { padding-block: clamp(2rem, 8vw, 7rem); }
+.landing-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    align-items: center;
+    gap: clamp(2rem, 7vw, 6rem);
+}
+.landing-intro h1 { font-size: clamp(2.5rem, 6vw, 5.25rem); font-weight: 760; line-height: 1.02; letter-spacing: -.058em; }
+.landing-intro > p { max-width: 34rem; margin-top: 1.2rem; color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.6; }
+.landing-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
+.landing-actions .primary { gap: .7rem; }
+.landing-roles {
+    border-radius: 1.3rem;
+    padding: clamp(1.25rem, 3.5vw, 2.2rem);
+    background: #103c31;
+    color: #f2fff7;
+    box-shadow: 0 20px 44px #103c311e;
+}
+.landing-roles h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: .9rem; }
+.landing-roles ul { display: grid; gap: .65rem; }
+.landing-roles li { padding: .85rem 1rem; border-radius: .65rem; border: 1px solid #4b7769; background: #1a493d; }
+.landing-role-label { color: #b7f1d0; font-size: .78rem; font-weight: 700; }
+.landing-roles h3 { margin-top: .15rem; font-weight: 700; }
+.landing-roles p { margin-top: .2rem; font-size: .88rem; line-height: 1.45; color: #d5eee2; }
+
+@media (max-width: 48rem) {
+    .landing-hero { grid-template-columns: minmax(0, 1fr); }
+    .landing-header { min-height: 4.6rem; }
+}
+
+@media (max-width: 25rem) {
+    .landing-header .brand { gap: .45rem; font-size: .9rem; }
+    .landing-header .brand-mark { width: 2.1rem; height: 2.1rem; }
+}

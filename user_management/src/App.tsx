@@ -4,6 +4,7 @@ import {useAppDispatch,useAppSelector} from "./app/hooks";
 import { getMe } from "./feature/auth/authSlice";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
+import Home from "./pages/Home";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard";
@@ -16,15 +17,15 @@ function App() {
 
     const dispatch = useAppDispatch();
     const { pathname } = useLocation();
-    const isPasswordRecovery = /^\/(forgot-password|reset-password)\/?$/i.test(pathname);
+    const isPublicEntry = pathname === "/" || /^\/(forgot-password|reset-password)\/?$/i.test(pathname);
 
     const {user,isAuthenticated,isInitialized} = useAppSelector((state) => state.auth);
 
     useEffect(() => {
-        if (!isPasswordRecovery) dispatch(getMe());
-    }, [dispatch, isPasswordRecovery]);
+        if (!isPublicEntry) dispatch(getMe());
+    }, [dispatch, isPublicEntry]);
 
-    if (!isInitialized && !isPasswordRecovery) {
+    if (!isInitialized && !isPublicEntry) {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 Checking authentication...
@@ -53,20 +54,7 @@ function App() {
     return (
         <Routes>
 
-            {/* Default Route */}
-            <Route
-                path="/"
-                element={
-                    <Navigate
-                        to={
-                            isAuthenticated
-                                ? getDashboardPath()
-                                : "/login"
-                        }
-                        replace
-                    />
-                }
-            />
+            <Route path="/" element={<Home />} />
 
             {/* Registration Route */}
 <Route
