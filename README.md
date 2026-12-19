@@ -1,9 +1,7 @@
 # User Management System · Frontend
 
-**A responsive React application with dedicated workspaces for super admins, admins, and regular users.**
+A responsive React and TypeScript application for account access and role-based administration. Admins and super admins use searchable, paginated directories to manage accounts. Regular users can register, sign in, and view their account.
 
-Super admins manage administrator accounts, admins manage regular users, and regular users can view their account and recover their password. The frontend includes server-side search and pagination, automatic session refresh, and in-app feedback for account changes.
+**[Live application](https://frontend-user-management-drab.vercel.app)** · **[Frontend code and setup](./user_management/README.md)** · **[Backend repository](https://github.com/Sumitkumar-dev01/User_management)** · **[API documentation](https://user-management-jedv.onrender.com/api-docs/)**
 
-**Stack** · React, TypeScript, Vite, Redux Toolkit, React Router, Axios, Tailwind CSS
-
-[Frontend setup and features](./user_management/README.md) · [Backend repository](https://github.com/Sumitkumar-dev01/User_management)
+The frontend runs on Vercel and connects to the Express API on Render. It includes automatic session refresh, password recovery screens, and in-app feedback for account changes.
