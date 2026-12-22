@@ -270,3 +270,10 @@
     .landing-header .brand { gap: .45rem; font-size: .9rem; }
     .landing-header .brand-mark { width: 2.1rem; height: 2.1rem; }
 }
+
+.deactivate-dialog .confirmation-subject {
+    padding: .65rem .85rem;
+    border-radius: .55rem;
+    background: #edf4ef;
+    color: var(--ink);
+}

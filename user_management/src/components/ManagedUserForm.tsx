@@ -1,3 +1,5 @@
+import ConfirmationDialog from "./ConfirmationDialog";
+import { useConfirmation } from "./useConfirmation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createUser, updateUser, userApiError } from "../feature/user/userApi";
@@ -10,6 +12,7 @@ interface Props {
 }
 
 export default function ManagedUserForm({ user, onCancel, onSaved }: Props) {
+    const { dialog, requestConfirmation } = useConfirmation();
     const title = useRef<HTMLHeadingElement>(null);
     const [name, setName] = useState(user?.name ?? "");
     const [email, setEmail] = useState(user?.email ?? "");
@@ -19,7 +22,7 @@ export default function ManagedUserForm({ user, onCancel, onSaved }: Props) {
 
     useEffect(() => { title.current?.focus(); }, []);
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (saving) return;
         setError("");
@@ -30,26 +33,36 @@ export default function ManagedUserForm({ user, onCancel, onSaved }: Props) {
             return;
         }
 
-        setSaving(true);
-        try {
-            if (user) {
-                const changes: Partial<typeof fields> = {};
-                if (user.name !== fields.name) changes.name = fields.name;
-                if (user.email !== fields.email) changes.email = fields.email;
-                if (!Object.keys(changes).length) {
-                    setError("Change the name or email before saving.");
-                    return;
-                }
-                await updateUser(user.id, changes);
-            } else {
-                await createUser({ ...fields, password });
-            }
-            onSaved(user ? "User updated" : "User created");
-        } catch (error) {
-            setError(userApiError(error, user ? "Unable to update this user." : "Unable to create the user."));
-        } finally {
-            setSaving(false);
+        const changes: Partial<typeof fields> = {};
+        if (user && user.name !== fields.name) changes.name = fields.name;
+        if (user && user.email !== fields.email) changes.email = fields.email;
+        if (user && !Object.keys(changes).length) {
+            setError("Change the name or email before saving.");
+            return;
         }
+
+        requestConfirmation({
+            title: user ? "Save user changes?" : "Create user?",
+            subject: user?.name ?? fields.name,
+            description: user ? "Apply the changes you entered to this user account." : "Create a regular user account with these details.",
+            confirmLabel: user ? "Save changes" : "Create user",
+            onConfirm: async () => {
+                setSaving(true);
+                try {
+                    if (user) {
+                        await updateUser(user.id, changes);
+                    } else {
+                        await createUser({ ...fields, password });
+                    }
+                    onSaved(user ? "User updated" : "User created");
+                } catch (error) {
+                    setError(userApiError(error, user ? "Unable to update this user." : "Unable to create the user."));
+                } finally {
+                    setSaving(false);
+                }
+            }
+        });
+
     }
 
     return (
@@ -89,6 +102,7 @@ export default function ManagedUserForm({ user, onCancel, onSaved }: Props) {
                     <button type="button" disabled={saving} onClick={onCancel} className="rounded border px-4 py-2 disabled:opacity-50">Cancel</button>
                 </div>
             </form>
+            {dialog && <ConfirmationDialog {...dialog} />}
         </section>
     );
 }

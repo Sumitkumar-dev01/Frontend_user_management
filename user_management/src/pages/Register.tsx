@@ -1,3 +1,5 @@
+import ConfirmationDialog from "../components/ConfirmationDialog";
+import { useConfirmation } from "../components/useConfirmation";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -8,6 +10,7 @@ import { useSuccessToast } from "../components/successToastContext";
 import { clearError, registerUser } from "../feature/auth/authSlice";
 
 export default function Register() {
+    const { dialog, requestConfirmation } = useConfirmation();
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const showSuccess = useSuccessToast();
@@ -19,7 +22,7 @@ export default function Register() {
 
     useEffect(() => { dispatch(clearError()); }, [dispatch]);
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (loading) return;
 
@@ -29,13 +32,22 @@ export default function Register() {
             return;
         }
 
-        try {
-            await dispatch(registerUser({ name: trimmedName, email: email.trim().toLowerCase(), password })).unwrap();
-            showSuccess("Account created", "You can now sign in with your new account.");
-            navigate("/login", { replace: true });
-        } catch {
-            // The auth slice displays the server validation message.
-        }
+        requestConfirmation({
+            title: "Create your account?",
+            subject: email.trim(),
+            description: "You can sign in with this email after creating your account.",
+            confirmLabel: "Create account",
+            onConfirm: async () => {
+                try {
+                    await dispatch(registerUser({ name: trimmedName, email: email.trim().toLowerCase(), password })).unwrap();
+                    showSuccess("Account created", "You can now sign in with your new account.");
+                    navigate("/login", { replace: true });
+                } catch {
+                    // The auth slice displays the server validation message.
+                }
+            }
+        });
+
     }
 
     return (
@@ -68,6 +80,7 @@ export default function Register() {
                 </button>
             </form>
             <p className="auth-footer">Already have an account? <Link to="/login">Sign in</Link></p>
+            {dialog && <ConfirmationDialog {...dialog} />}
         </AuthLayout>
     );
 }

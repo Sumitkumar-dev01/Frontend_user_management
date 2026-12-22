@@ -1,3 +1,5 @@
+import ConfirmationDialog from "./ConfirmationDialog";
+import { useConfirmation } from "./useConfirmation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import DeactivateDialog from "./DeactivateDialog";
@@ -10,6 +12,7 @@ export default function AdminDetails({ id, onClose, onChange }: {
     onClose: () => void;
     onChange: () => void;
 }) {
+    const { dialog, requestConfirmation } = useConfirmation();
     const title = useRef<HTMLHeadingElement>(null);
     const [admin, setAdmin] = useState<Admin>();
     const [name, setName] = useState("");
@@ -54,7 +57,7 @@ export default function AdminDetails({ id, onClose, onChange }: {
         }
     }
 
-    async function handleSave(event: FormEvent<HTMLFormElement>) {
+    function handleSave(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!admin || busy) return;
 
@@ -68,7 +71,16 @@ export default function AdminDetails({ id, onClose, onChange }: {
             return;
         }
 
-        await apply(() => saveAdmin(id, changes), "Administrator updated");
+        requestConfirmation({
+            title: "Save administrator changes?",
+            subject: admin.name,
+            description: "Apply the changes you entered to this administrator account.",
+            confirmLabel: "Save changes",
+            onConfirm: async () => {
+                await apply(() => saveAdmin(id, changes), "Administrator updated");
+            }
+        });
+
     }
 
     function handleDeactivate() {
@@ -124,6 +136,7 @@ export default function AdminDetails({ id, onClose, onChange }: {
             {confirmDeactivation && admin && (
                 <DeactivateDialog name={admin.name} onCancel={() => setConfirmDeactivation(false)} onConfirm={handleDeactivate} />
             )}
+            {dialog && <ConfirmationDialog {...dialog} />}
         </section>
     );
 }

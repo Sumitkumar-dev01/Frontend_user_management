@@ -1,3 +1,5 @@
+import ConfirmationDialog from "./ConfirmationDialog";
+import { useConfirmation } from "./useConfirmation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
@@ -10,6 +12,7 @@ import { createAdmin } from "../feature/admin/adminSlice";
 
 function CreateAdminForm({ onCreated }: { onCreated: () => void }) {
 
+    const { dialog, requestConfirmation } = useConfirmation();
     const dispatch = useAppDispatch();
 
     const { creating, createError } = useAppSelector(
@@ -21,32 +24,42 @@ function CreateAdminForm({ onCreated }: { onCreated: () => void }) {
     const [password, setPassword] = useState("");
     const [success, setSuccess] = useState("");
 
-    const handleSubmit = async (
+    const handleSubmit = (
         e: FormEvent<HTMLFormElement>
     ) => {
         e.preventDefault();
+        if (creating) return;
 
-        setSuccess("");
+        requestConfirmation({
+            title: "Create administrator?",
+            subject: name.trim(),
+            description: "This account will be able to manage regular users.",
+            confirmLabel: "Create administrator",
+            onConfirm: async () => {
+                setSuccess("");
 
-        try {
-            await dispatch(createAdmin({
-                name: name.trim(),
-                email: email.trim().toLowerCase(),
-                password
-            })).unwrap();
+                try {
+                    await dispatch(createAdmin({
+                        name: name.trim(),
+                        email: email.trim().toLowerCase(),
+                        password
+                    })).unwrap();
 
-            setSuccess("Administrator created successfully");
+                    setSuccess("Administrator created successfully");
 
-            // Reset form
-            setName("");
-            setEmail("");
-            setPassword("");
+                    // Reset form
+                    setName("");
+                    setEmail("");
+                    setPassword("");
 
-            onCreated();
+                    onCreated();
 
-        } catch (error) {
-            console.error("Admin creation failed:", error);
-        }
+                } catch (error) {
+                    console.error("Admin creation failed:", error);
+                }
+            }
+        });
+
     };
 
     return (
@@ -138,6 +151,7 @@ function CreateAdminForm({ onCreated }: { onCreated: () => void }) {
 
             </form>
 
+            {dialog && <ConfirmationDialog {...dialog} />}
         </div>
     );
 }

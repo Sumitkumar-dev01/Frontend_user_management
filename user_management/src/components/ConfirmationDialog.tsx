@@ -1,0 +1,36 @@
+import { useEffect, useId, useRef } from "react";
+
+export default function ConfirmationDialog({ title, subject, description: message, confirmLabel, destructive, onCancel, onConfirm }: {
+    title: string;
+    subject: string;
+    description: string;
+    confirmLabel: string;
+    destructive?: boolean;
+    onCancel: () => void;
+    onConfirm: () => void;
+}) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    const cancel = useRef<HTMLButtonElement>(null);
+    const heading = useId();
+    const description = useId();
+
+    useEffect(() => {
+        const element = dialog.current;
+        element?.showModal();
+        cancel.current?.focus();
+        return () => element?.close();
+    }, []);
+
+    return (
+        <dialog ref={dialog} className="deactivate-dialog" aria-labelledby={heading} aria-describedby={description}
+            onCancel={event => { event.preventDefault(); onCancel(); }}>
+            <h2 id={heading}>{title}</h2>
+            <p id={description}>{message}</p>
+            <p className="confirmation-subject"><strong>{subject}</strong></p>
+            <div className="deactivate-dialog-actions">
+                <button ref={cancel} type="button" className="button dialog-cancel" onClick={onCancel}>Cancel</button>
+                <button type="button" className={destructive ? "button dialog-danger" : "button primary"} onClick={onConfirm}>{confirmLabel}</button>
+            </div>
+        </dialog>
+    );
+}
