@@ -1,3 +1,4 @@
+import SessionShimmer from "./SessionShimmer";
 import { Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useAppSelector } from "../app/hooks";
@@ -21,7 +22,7 @@ function ProtectedRoute({
     } = useAppSelector((state) => state.auth);
 
     if (!isInitialized) {
-        return <p>Checking authentication...</p>;
+        return <SessionShimmer />;
     }
 
     if (!isAuthenticated || !user) {

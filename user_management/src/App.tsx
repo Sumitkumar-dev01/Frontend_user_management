@@ -1,3 +1,4 @@
+import SessionShimmer from "./components/SessionShimmer";
 import { useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import {useAppDispatch,useAppSelector} from "./app/hooks";
@@ -26,11 +27,7 @@ function App() {
     }, [dispatch, isPublicEntry]);
 
     if (!isInitialized && !isPublicEntry) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                Checking authentication...
-            </div>
-        );
+        return <SessionShimmer />;
     }
 
     const getDashboardPath = () => {
