@@ -1,5 +1,5 @@
 import ConfirmationDialog from "./ConfirmationDialog";
-import { useConfirmation } from "./useConfirmation";
+import { previewAccountChanges, useConfirmation } from "./useConfirmation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createUser, updateUser, userApiError } from "../feature/user/userApi";
@@ -46,6 +46,7 @@ export default function ManagedUserForm({ user, onCancel, onSaved }: Props) {
             subject: user?.name ?? fields.name,
             description: user ? "Apply the changes you entered to this user account." : "Create a regular user account with these details.",
             confirmLabel: user ? "Save changes" : "Create user",
+            changes: user ? previewAccountChanges(user, changes) : undefined,
             onConfirm: async () => {
                 setSaving(true);
                 try {

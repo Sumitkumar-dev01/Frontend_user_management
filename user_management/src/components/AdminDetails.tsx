@@ -1,5 +1,5 @@
 import ConfirmationDialog from "./ConfirmationDialog";
-import { useConfirmation } from "./useConfirmation";
+import { previewAccountChanges, useConfirmation } from "./useConfirmation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import DeactivateDialog from "./DeactivateDialog";
@@ -76,6 +76,7 @@ export default function AdminDetails({ id, onClose, onChange }: {
             subject: admin.name,
             description: "Apply the changes you entered to this administrator account.",
             confirmLabel: "Save changes",
+            changes: previewAccountChanges(admin, changes),
             onConfirm: async () => {
                 await apply(() => saveAdmin(id, changes), "Administrator updated");
             }

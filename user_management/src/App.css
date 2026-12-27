@@ -342,3 +342,21 @@
     .workspace-nav .nav-logout { padding-inline: .65rem; }
     .workspace-nav .workspace-profile { max-width: 8rem; }
 }
+
+.confirmation-changes { display: grid; gap: .6rem; margin-top: .75rem; }
+.confirmation-change {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .35rem .75rem;
+    padding: .65rem .85rem;
+    border: 1px solid var(--line);
+    border-radius: .55rem;
+}
+.confirmation-change dt { grid-column: 1 / -1; font-weight: 700; }
+.confirmation-change dd { min-width: 0; margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
+.confirmation-change dd span { display: block; color: var(--muted); font-size: .75rem; }
+.confirmation-change dd:last-child { color: var(--brand); font-weight: 650; }
+
+@media (max-width: 25rem) {
+    .confirmation-change { grid-template-columns: minmax(0, 1fr); }
+}
