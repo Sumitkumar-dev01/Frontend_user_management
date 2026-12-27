@@ -277,3 +277,36 @@
     background: #edf4ef;
     color: var(--ink);
 }
+
+.account-directory { table-layout: auto; min-width: 0; }
+.account-directory td, .account-directory tbody th { padding: .85rem .75rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.directory-account { width: 46%; text-align: left; font-weight: 400; overflow-wrap: anywhere; }
+.directory-account > * { display: block; }
+.directory-account strong { color: var(--ink); font-weight: 750; font-size: .98rem; }
+.directory-account span { color: var(--muted); font-size: .86rem; }
+.directory-account .directory-id { font-size: .75rem; margin-top: .18rem; }
+.directory-verification { color: var(--muted); }
+.account-directory .directory-actions { text-align: right; }
+.account-directory thead th:last-child { text-align: right; }
+.directory-actions > div { justify-content: flex-end; flex-wrap: wrap; }
+.directory-actions button { min-height: 2.75rem; padding: .35rem .55rem; border: 1px solid var(--line); border-radius: .5rem; }
+.directory-actions button:hover:not(:disabled) { background: #edf4ef; }
+
+@media (max-width: 44rem) {
+    .workspace-table.account-directory, .account-directory tbody { display: block; min-width: 0; }
+    .account-directory thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .account-directory tr {
+        display: grid;
+        grid-template-columns: minmax(0, auto) 1fr;
+        align-items: center;
+        gap: .65rem;
+        margin: 0 0 .8rem;
+        padding: .85rem;
+        border: 1px solid var(--line);
+        border-radius: .75rem;
+    }
+    .account-directory td, .account-directory tbody th { padding: 0; border: 0; }
+    .account-directory .directory-account { grid-column: 1 / -1; width: 100%; }
+    .account-directory .directory-actions { grid-column: 1 / -1; text-align: left; }
+    .directory-actions > div { justify-content: flex-start; }
+}

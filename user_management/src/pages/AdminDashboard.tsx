@@ -1,3 +1,5 @@
+import DirectoryFilters from "../components/DirectoryFilters";
+import AccountDirectory from "../components/AccountDirectory";
 import { useEffect, useState } from "react";
 import DeactivateDialog from "../components/DeactivateDialog";
 import { useSuccessToast } from "../components/successToastContext";
@@ -9,7 +11,6 @@ import type { ManagedUser, UserListQuery } from "../feature/user/userApi";
 
 export default function AdminDashboard() {
     const [query, setQuery] = useState<UserListQuery>({ page: 1, limit: 10, sortOrder: "desc" });
-    const [search, setSearch] = useState("");
     const [result, setResult] = useState<Awaited<ReturnType<typeof listUsers>>>();
     const [loading, setLoading] = useState(true);
     const [listError, setListError] = useState("");
@@ -92,78 +93,33 @@ export default function AdminDashboard() {
 
                 <section aria-labelledby="user-list-title" className="workspace-card mt-6">
                     <h2 id="user-list-title" className="mb-4 text-xl font-bold">User directory</h2>
-                    <form className="list-filters" onSubmit={event => {
-                        event.preventDefault();
-                        loadPage({ page: 1, search: search.trim() || undefined });
-                    }}>
-                        <label className="grow text-sm">Search by name or email
-                            <input value={search} maxLength={100} onChange={event => setSearch(event.target.value)}
-                                className="mt-1 block w-full rounded border p-2" />
-                        </label>
-                        <button type="submit" className="button primary">Search</button>
-                        <label className="text-sm">Status
-                            <select value={query.isActive === undefined ? "" : String(query.isActive)}
-                                onChange={event => loadPage({ page: 1, isActive: event.target.value ? event.target.value === "true" : undefined })}
-                                className="mt-1 block rounded border p-2">
-                                <option value="">All</option><option value="true">Active</option><option value="false">Inactive</option>
-                            </select>
-                        </label>
-                        <label className="text-sm">Sort
-                            <select value={query.sortOrder} onChange={event => loadPage({ page: 1, sortOrder: event.target.value === "asc" ? "asc" : "desc" })}
-                                className="mt-1 block rounded border p-2">
-                                <option value="desc">Newest first</option><option value="asc">Oldest first</option>
-                            </select>
-                        </label>
-                        <label className="text-sm">Rows per page
-                            <select value={query.limit} onChange={event => loadPage({ page: 1, limit: Number(event.target.value) })}
-                                className="mt-1 block rounded border p-2">
-                                {[5, 10, 20, 50].map(size => <option key={size} value={size}>{size}</option>)}
-                            </select>
-                        </label>
-                    </form>
+                    <DirectoryFilters query={query} onChange={filters => loadPage({ ...filters, page: 1 })} />
 
+                    {!loading && !listError && (
+                        <p role="status" className="mb-3 text-sm text-gray-600">{result?.pagination.total ?? 0} users found</p>
+                    )}
                     {loading ? <p role="status">Loading users…</p> : listError ? (
                         <div role="alert" className="text-red-700">{listError}
                             <button type="button" onClick={reload} className="ml-2 underline">Retry</button>
                         </div>
                     ) : result?.data.length ? (
                         <>
-                            <div className="overflow-x-auto">
-                                <table className="workspace-table">
-                                    <thead className="bg-gray-100">
-                                        <tr>{["ID", "Name", "Email", "Status", "Verified", "Actions"].map(label =>
-                                            <th key={label} scope="col" className="p-3">{label}</th>
-                                        )}</tr>
-                                    </thead>
-                                    <tbody>
-                                        {result.data.map(user => (
-                                            <tr key={user.id} className="border-b">
-                                                <td className="p-3">{user.id}</td>
-                                                <td className="p-3">{user.name}</td>
-                                                <td className="p-3">{user.email}</td>
-                                                <td className="p-3"><span className={user.isActive ? "status-tag active" : "status-tag inactive"}>{user.isActive ? "Active" : "Inactive"}</span></td>
-                                                <td className="p-3">{user.isVerified ? "Yes" : "No"}</td>
-                                                <td className="p-3">
-                                                    <div className="flex gap-3">
-                                                        <button type="button" disabled={editor !== undefined} aria-label={`Edit ${user.name}`}
-                                                            onClick={() => setEditor(user)} className="text-blue-700 hover:underline disabled:opacity-50">
-                                                            Edit
-                                                        </button>
-                                                        {user.isActive && (
-                                                            <button type="button" disabled={deactivating !== undefined || editor !== undefined}
-                                                                aria-label={`Deactivate ${user.name}`} onClick={() => setPendingDeactivation(user)}
-                                                                className="text-red-700 hover:underline disabled:opacity-50">
-                                                                {deactivating === user.id ? "Deactivating…" : "Deactivate"}
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                            <PaginationControls pagination={result.pagination} onPageChange={page => loadPage({ page })} />
+                            <AccountDirectory accounts={result.data} actions={user => (
+                                <div className="flex gap-3">
+                                    <button type="button" disabled={editor !== undefined} aria-label={`Edit ${user.name}`}
+                                        onClick={() => setEditor(user)} className="text-blue-700 hover:underline disabled:opacity-50">
+                                        Edit
+                                    </button>
+                                    {user.isActive && (
+                                        <button type="button" disabled={deactivating !== undefined || editor !== undefined}
+                                            aria-label={`Deactivate ${user.name}`} onClick={() => setPendingDeactivation(user)}
+                                            className="text-red-700 hover:underline disabled:opacity-50">
+                                            {deactivating === user.id ? "Deactivating…" : "Deactivate"}
+                                        </button>
+                                    )}
+                                </div>
+                            )} />
+                            <PaginationControls itemLabel="users" pagination={result.pagination} onPageChange={page => loadPage({ page })} />
                         </>
                     ) : <p>No users found.</p>}
                 </section>
