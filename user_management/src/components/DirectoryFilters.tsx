@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 type DirectoryQuery = {
     search?: string;
     isActive?: boolean;
@@ -7,17 +5,14 @@ type DirectoryQuery = {
     limit: number;
 };
 
-export default function DirectoryFilters({ query, onChange }: {
+export default function DirectoryFilters({ query, onChange, search, onSearchChange, onClear }: {
     query: DirectoryQuery;
+    search: string;
+    onSearchChange: (value: string) => void;
+    onClear: () => void;
     onChange: (filters: Partial<DirectoryQuery>) => void;
 }) {
-    const [search, setSearch] = useState(query.search ?? "");
     const canClear = !!(search || query.search || query.isActive !== undefined || query.sortOrder !== "desc");
-
-    function clearFilters() {
-        setSearch("");
-        onChange({ search: undefined, isActive: undefined, sortOrder: "desc" });
-    }
 
     return (
         <form className="list-filters" role="search" onSubmit={event => {
@@ -25,7 +20,7 @@ export default function DirectoryFilters({ query, onChange }: {
             onChange({ search: search.trim() || undefined });
         }}>
             <label className="directory-search grow text-sm">Search by name or email
-                <input value={search} maxLength={100} onChange={event => setSearch(event.target.value)}
+                <input value={search} maxLength={100} onChange={event => onSearchChange(event.target.value)}
                     className="mt-1 block w-full rounded border p-2" />
             </label>
             <button type="submit" className="button primary directory-search-button">Search</button>
@@ -52,7 +47,7 @@ export default function DirectoryFilters({ query, onChange }: {
                 </select>
             </label>
             {canClear && (
-                <button type="button" onClick={clearFilters} className="button landing-secondary directory-clear">Clear filters</button>
+                <button type="button" onClick={onClear} className="button landing-secondary directory-clear">Clear filters</button>
             )}
         </form>
     );

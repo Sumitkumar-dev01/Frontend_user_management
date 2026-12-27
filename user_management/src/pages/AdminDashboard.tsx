@@ -1,3 +1,4 @@
+import DirectoryState from "../components/DirectoryState";
 import DirectoryFilters from "../components/DirectoryFilters";
 import AccountDirectory from "../components/AccountDirectory";
 import { useEffect, useState } from "react";
@@ -11,6 +12,7 @@ import type { ManagedUser, UserListQuery } from "../feature/user/userApi";
 
 export default function AdminDashboard() {
     const [query, setQuery] = useState<UserListQuery>({ page: 1, limit: 10, sortOrder: "desc" });
+    const [search, setSearch] = useState("");
     const [result, setResult] = useState<Awaited<ReturnType<typeof listUsers>>>();
     const [loading, setLoading] = useState(true);
     const [listError, setListError] = useState("");
@@ -44,6 +46,11 @@ export default function AdminDashboard() {
         setLoading(true);
         setListError("");
         setQuery(current => ({ ...current, ...next }));
+    }
+
+    function clearFilters() {
+        setSearch("");
+        loadPage({ page: 1, search: undefined, isActive: undefined, sortOrder: "desc" });
     }
 
     function reload() {
@@ -93,15 +100,13 @@ export default function AdminDashboard() {
 
                 <section aria-labelledby="user-list-title" className="workspace-card mt-6">
                     <h2 id="user-list-title" className="mb-4 text-xl font-bold">User directory</h2>
-                    <DirectoryFilters query={query} onChange={filters => loadPage({ ...filters, page: 1 })} />
+                    <DirectoryFilters query={query} search={search} onSearchChange={setSearch} onClear={clearFilters} onChange={filters => loadPage({ ...filters, page: 1 })} />
 
-                    {!loading && !listError && (
+                    {!loading && !listError && !!result?.data.length && (
                         <p role="status" className="mb-3 text-sm text-gray-600">{result?.pagination.total ?? 0} users found</p>
                     )}
-                    {loading ? <p role="status">Loading users…</p> : listError ? (
-                        <div role="alert" className="text-red-700">{listError}
-                            <button type="button" onClick={reload} className="ml-2 underline">Retry</button>
-                        </div>
+                    {loading ? <DirectoryState state="loading" label="users" /> : listError ? (
+                        <DirectoryState state="error" label="users" message={listError} onRetry={reload} />
                     ) : result?.data.length ? (
                         <>
                             <AccountDirectory accounts={result.data} actions={user => (
@@ -121,7 +126,7 @@ export default function AdminDashboard() {
                             )} />
                             <PaginationControls itemLabel="users" pagination={result.pagination} onPageChange={page => loadPage({ page })} />
                         </>
-                    ) : <p>No users found.</p>}
+                    ) : <DirectoryState state="empty" label="users" onClearFilters={clearFilters} />}
                 </section>
                 {pendingDeactivation && (
                     <DeactivateDialog name={pendingDeactivation.name} onCancel={() => setPendingDeactivation(undefined)}

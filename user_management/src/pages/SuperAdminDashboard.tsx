@@ -1,3 +1,4 @@
+import DirectoryState from "../components/DirectoryState";
 import DirectoryFilters from "../components/DirectoryFilters";
 import AccountDirectory from "../components/AccountDirectory";
 import { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ export default function SuperAdminDashboard() {
     const dispatch = useAppDispatch();
     const { admins, pagination, loading, error } = useAppSelector(state => state.admin);
     const [query, setQuery] = useState<AdminListQuery>({ page: 1, limit: 10, sortOrder: "desc" });
+    const [search, setSearch] = useState("");
     const [selectedId, setSelectedId] = useState<number>();
     const [revision, setRevision] = useState(0);
     const [showCreate, setShowCreate] = useState(false);
@@ -27,6 +29,11 @@ export default function SuperAdminDashboard() {
         }).catch(() => undefined);
         return () => request.abort();
     }, [dispatch, query, revision]);
+
+    function clearFilters() {
+        setSearch("");
+        updateFilters({ page: 1, search: undefined, isActive: undefined, sortOrder: "desc" });
+    }
 
     function reload() {
         setRevision(value => value + 1);
@@ -55,15 +62,13 @@ export default function SuperAdminDashboard() {
 
                 <section aria-labelledby="admin-list-title" className="workspace-card mt-6">
                     <h2 id="admin-list-title" className="mb-4 text-xl font-bold">Administrator directory</h2>
-                    <DirectoryFilters query={query} onChange={updateFilters} />
+                    <DirectoryFilters query={query} search={search} onSearchChange={setSearch} onClear={clearFilters} onChange={updateFilters} />
 
-                    {!loading && !error && (
+                    {!loading && !error && !!admins.length && (
                         <p role="status" className="mb-3 text-sm text-gray-600">{pagination?.total ?? 0} administrators found</p>
                     )}
-                    {loading ? <p role="status">Loading administrators…</p> : error ? (
-                        <div role="alert" className="text-red-700">
-                            {error} <button type="button" onClick={reload} className="ml-2 underline">Retry</button>
-                        </div>
+                    {loading ? <DirectoryState state="loading" label="administrators" /> : error ? (
+                        <DirectoryState state="error" label="administrators" message={error} onRetry={reload} />
                     ) : admins.length ? (
                         <>
                             <AccountDirectory accounts={admins} actions={admin => (
@@ -75,7 +80,7 @@ export default function SuperAdminDashboard() {
                             {pagination && <PaginationControls itemLabel="administrators" pagination={pagination}
                                 onPageChange={page => setQuery(current => ({ ...current, page }))} />}
                         </>
-                    ) : <p>No administrators found.</p>}
+                    ) : <DirectoryState state="empty" label="administrators" onClearFilters={clearFilters} />}
                 </section>
             </main>
         </div>

@@ -360,3 +360,30 @@
 @media (max-width: 25rem) {
     .confirmation-change { grid-template-columns: minmax(0, 1fr); }
 }
+
+.directory-state {
+    display: grid;
+    justify-items: center;
+    gap: .65rem;
+    padding: 2rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: #f4f7f5;
+    text-align: center;
+}
+.directory-state-detail { color: var(--muted); overflow-wrap: anywhere; }
+.directory-skeleton { display: grid; gap: .65rem; }
+.directory-skeleton > div {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: .9rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+}
+.directory-skeleton span { height: .85rem; border-radius: .35rem; background: #dce8e0; }
+
+@media (max-width: 44rem) {
+    .directory-skeleton > div { grid-template-columns: 1fr 1fr; }
+    .directory-skeleton span:first-child { grid-column: 1 / -1; }
+}
