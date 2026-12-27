@@ -1,10 +1,11 @@
+import AccountHistory from "./AccountHistory";
 import ConfirmationDialog from "./ConfirmationDialog";
 import { previewAccountChanges, useConfirmation } from "./useConfirmation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import DeactivateDialog from "./DeactivateDialog";
 import { useSuccessToast } from "./successToastContext";
-import { adminError, deactivateAdmin, getAdmin, saveAdmin } from "../feature/admin/adminApi";
+import { adminError, deactivateAdmin, getAdmin, reactivateAdmin, saveAdmin } from "../feature/admin/adminApi";
 import type { Admin, AdminFields } from "../feature/admin/adminApi";
 
 export default function AdminDetails({ id, onClose, onChange }: {
@@ -18,6 +19,7 @@ export default function AdminDetails({ id, onClose, onChange }: {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [historyRevision, setHistoryRevision] = useState(0);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
@@ -48,6 +50,7 @@ export default function AdminDetails({ id, onClose, onChange }: {
             setName(result.name);
             setEmail(result.email);
             setPassword("");
+            setHistoryRevision(value => value + 1);
             showSuccess(message);
             onChange();
         } catch (error) {
@@ -82,6 +85,16 @@ export default function AdminDetails({ id, onClose, onChange }: {
             }
         });
 
+    }
+
+    function confirmReactivation(account: Admin) {
+        requestConfirmation({
+            title: "Reactivate administrator?",
+            subject: account.name,
+            description: "This administrator will be able to sign in again.",
+            confirmLabel: "Reactivate",
+            onConfirm: () => apply(() => reactivateAdmin(id), "Administrator reactivated")
+        });
     }
 
     function handleDeactivate() {
@@ -124,14 +137,20 @@ export default function AdminDetails({ id, onClose, onChange }: {
                             <button type="submit" disabled={busy} className="button primary">
                                 {busy ? "Working…" : "Save changes"}
                             </button>
-                            {admin.isActive && (
+                            {admin.isActive ? (
                                 <button type="button" disabled={busy} onClick={() => setConfirmDeactivation(true)}
                                     className="rounded border border-red-700 px-4 py-2 text-red-700 disabled:opacity-50">
                                     Deactivate admin
                                 </button>
+                            ) : (
+                                <button type="button" disabled={busy} onClick={() => confirmReactivation(admin)}
+                                    className="button landing-secondary">
+                                    Reactivate admin
+                                </button>
                             )}
                         </div>
                     </form>
+                    <AccountHistory scope="admins" id={id} revision={historyRevision} />
                 </>
             )}
             {confirmDeactivation && admin && (

@@ -49,3 +49,8 @@ export async function deactivateUser(id: number) {
 export function userApiError(error: unknown, fallback: string) {
     return isAxiosError<{ message?: string }>(error) ? error.response?.data?.message || fallback : fallback;
 }
+
+export async function reactivateUser(id: number) {
+    const { data } = await axiosInstance.patch<{ data: ManagedUser }>(`/users/${id}/reactivate`);
+    return data.data;
+}

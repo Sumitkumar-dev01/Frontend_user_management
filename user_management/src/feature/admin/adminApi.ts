@@ -50,3 +50,8 @@ export async function deactivateAdmin(id: number) {
 export function adminError(error: unknown, fallback: string) {
     return isAxiosError<{ message?: string }>(error) ? error.response?.data?.message || fallback : fallback;
 }
+
+export async function reactivateAdmin(id: number) {
+    const { data } = await axiosInstance.patch<{ data: Admin }>(`/admins/${id}/reactivate`);
+    return data.data;
+}

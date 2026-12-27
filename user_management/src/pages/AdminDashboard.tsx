@@ -1,3 +1,6 @@
+import AccountHistoryDialog from "../components/AccountHistoryDialog";
+import ConfirmationDialog from "../components/ConfirmationDialog";
+import { useConfirmation } from "../components/useConfirmation";
 import DirectoryState from "../components/DirectoryState";
 import DirectoryFilters from "../components/DirectoryFilters";
 import AccountDirectory from "../components/AccountDirectory";
@@ -7,7 +10,7 @@ import { useSuccessToast } from "../components/successToastContext";
 import ManagedUserForm from "../components/ManagedUserForm";
 import Navbar from "../components/Navbar";
 import PaginationControls from "../components/PaginationControls";
-import { deactivateUser, listUsers, userApiError } from "../feature/user/userApi";
+import { deactivateUser, listUsers, reactivateUser, userApiError } from "../feature/user/userApi";
 import type { ManagedUser, UserListQuery } from "../feature/user/userApi";
 
 export default function AdminDashboard() {
@@ -18,9 +21,11 @@ export default function AdminDashboard() {
     const [listError, setListError] = useState("");
     const [actionError, setActionError] = useState("");
     const showSuccess = useSuccessToast();
+    const { dialog, requestConfirmation } = useConfirmation();
+    const [historyAccount, setHistoryAccount] = useState<ManagedUser>();
     const [pendingDeactivation, setPendingDeactivation] = useState<ManagedUser>();
     const [editor, setEditor] = useState<ManagedUser | "new">();
-    const [deactivating, setDeactivating] = useState<number>();
+    const [changingStatus, setChangingStatus] = useState<number>();
     const [revision, setRevision] = useState(0);
 
     useEffect(() => {
@@ -59,23 +64,34 @@ export default function AdminDashboard() {
         setRevision(current => current + 1);
     }
 
-    async function handleDeactivate(user: ManagedUser) {
+    async function changeStatus(user: ManagedUser, activate = false) {
 
         setPendingDeactivation(undefined);
-        if (deactivating !== undefined) return;
+        if (changingStatus !== undefined) return;
         setActionError("");
 
-        setDeactivating(user.id);
+        setChangingStatus(user.id);
         try {
-            await deactivateUser(user.id);
+            if (activate) await reactivateUser(user.id);
+            else await deactivateUser(user.id);
             if (editor !== "new" && editor?.id === user.id) setEditor(undefined);
-            showSuccess("User deactivated");
+            showSuccess(activate ? "User reactivated" : "User deactivated");
             reload();
         } catch (error) {
-            setActionError(userApiError(error, "Unable to deactivate this user."));
+            setActionError(userApiError(error, "Unable to change this user’s status."));
         } finally {
-            setDeactivating(undefined);
+            setChangingStatus(undefined);
         }
+    }
+
+    function confirmReactivation(user: ManagedUser) {
+        requestConfirmation({
+            title: "Reactivate user?",
+            subject: user.name,
+            description: "This user will be able to sign in again.",
+            confirmLabel: "Reactivate",
+            onConfirm: () => changeStatus(user, true)
+        });
     }
 
     return (
@@ -110,27 +126,42 @@ export default function AdminDashboard() {
                     ) : result?.data.length ? (
                         <>
                             <AccountDirectory accounts={result.data} actions={user => (
-                                <div className="flex gap-3">
+                                <div className="flex flex-wrap gap-3">
                                     <button type="button" disabled={editor !== undefined} aria-label={`Edit ${user.name}`}
                                         onClick={() => setEditor(user)} className="text-blue-700 hover:underline disabled:opacity-50">
                                         Edit
                                     </button>
-                                    {user.isActive && (
-                                        <button type="button" disabled={deactivating !== undefined || editor !== undefined}
+                                    {user.isActive ? (
+                                        <button type="button" disabled={changingStatus !== undefined || editor !== undefined}
                                             aria-label={`Deactivate ${user.name}`} onClick={() => setPendingDeactivation(user)}
                                             className="text-red-700 hover:underline disabled:opacity-50">
-                                            {deactivating === user.id ? "Deactivating…" : "Deactivate"}
+                                            {changingStatus === user.id ? "Working…" : "Deactivate"}
+                                        </button>
+                                    ) : (
+                                        <button type="button" disabled={changingStatus !== undefined || editor !== undefined}
+                                            aria-label={`Reactivate ${user.name}`} onClick={() => confirmReactivation(user)}
+                                            className="text-green-800 hover:underline disabled:opacity-50">
+                                            {changingStatus === user.id ? "Working…" : "Reactivate"}
                                         </button>
                                     )}
+                                    <button type="button" aria-label={`View history for ${user.name}`}
+                                        onClick={() => setHistoryAccount(user)} className="text-blue-700 hover:underline">
+                                        History
+                                    </button>
                                 </div>
                             )} />
                             <PaginationControls itemLabel="users" pagination={result.pagination} onPageChange={page => loadPage({ page })} />
                         </>
                     ) : <DirectoryState state="empty" label="users" onClearFilters={clearFilters} />}
                 </section>
+                {historyAccount && (
+                    <AccountHistoryDialog key={historyAccount.id} id={historyAccount.id} name={historyAccount.name}
+                        revision={revision} onClose={() => setHistoryAccount(undefined)} />
+                )}
+                {dialog && <ConfirmationDialog {...dialog} />}
                 {pendingDeactivation && (
                     <DeactivateDialog name={pendingDeactivation.name} onCancel={() => setPendingDeactivation(undefined)}
-                        onConfirm={() => void handleDeactivate(pendingDeactivation)} />
+                        onConfirm={() => void changeStatus(pendingDeactivation)} />
                 )}
             </main>
         </div>
