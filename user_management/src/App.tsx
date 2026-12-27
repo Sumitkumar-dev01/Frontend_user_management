@@ -1,3 +1,4 @@
+import ActivityLog from "./pages/ActivityLog";
 import SessionShimmer from "./components/SessionShimmer";
 import { useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
@@ -95,6 +96,17 @@ function App() {
                     </ProtectedRoute>
                 }
             />
+
+            <Route path="/super-admin/activity" element={
+                <ProtectedRoute allowedRoles={["SUPER_ADMIN"]}>
+                    <ActivityLog key="admins" scope="admins" />
+                </ProtectedRoute>
+            } />
+            <Route path="/admin/activity" element={
+                <ProtectedRoute allowedRoles={["ADMIN"]}>
+                    <ActivityLog key="users" scope="users" />
+                </ProtectedRoute>
+            } />
 
             {/* User Route */}
             <Route

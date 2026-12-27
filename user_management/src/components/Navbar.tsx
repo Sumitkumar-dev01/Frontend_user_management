@@ -26,7 +26,10 @@ export default function Navbar() {
                 <span>User Management</span>
             </NavLink>
             <nav aria-label="Workspace navigation">
-                <NavLink to={route.path} className="workspace-nav-link">{route.label}</NavLink>
+                <NavLink to={route.path} end className="workspace-nav-link">{route.label}</NavLink>
+                {(user?.role === "SUPER_ADMIN" || user?.role === "ADMIN") && (
+                    <NavLink to={route.path + "/activity"} className="workspace-nav-link">Activity log</NavLink>
+                )}
             </nav>
             <div className="workspace-profile">
                 <div className="avatar" aria-hidden="true">{(user?.name || user?.email || "U").charAt(0).toUpperCase()}</div>

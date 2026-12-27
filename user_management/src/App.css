@@ -416,3 +416,54 @@
 @media (prefers-reduced-motion: reduce) {
     .session-skeleton > div { animation: none; background-image: none; }
 }
+
+.activity-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.activity-filters label {
+    display: grid;
+    gap: 0.25rem;
+    flex: 1 1 9rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.activity-filters input,
+.activity-filters select {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #a6bab2;
+    border-radius: 0.5rem;
+    background: white;
+}
+
+.activity-list > li {
+    padding: 0.9rem 0;
+    border-top: 1px solid #dae6e0;
+    overflow-wrap: anywhere;
+}
+
+.activity-event-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.activity-meta,
+.activity-event-header time {
+    color: #47615b;
+    font-size: 0.875rem;
+}
+
+.activity-change {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+}
