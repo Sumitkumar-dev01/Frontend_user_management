@@ -1,3 +1,4 @@
+import MyProfile from "./pages/MyProfile";
 import ActivityLog from "./pages/ActivityLog";
 import SessionShimmer from "./components/SessionShimmer";
 import { useEffect } from "react";
@@ -105,6 +106,12 @@ function App() {
             <Route path="/admin/activity" element={
                 <ProtectedRoute allowedRoles={["ADMIN"]}>
                     <ActivityLog key="users" scope="users" />
+                </ProtectedRoute>
+            } />
+
+            <Route path="/profile" element={
+                <ProtectedRoute allowedRoles={["ADMIN", "USER"]}>
+                    <MyProfile />
                 </ProtectedRoute>
             } />
 

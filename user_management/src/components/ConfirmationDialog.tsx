@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 
 export interface AccountPreviewChange {
-    label: "Name" | "Email";
+    label: "Name" | "Email" | "Phone" | "City" | "Country";
     before: string;
     after: string;
 }
