@@ -156,8 +156,6 @@
 
 @media (max-width: 26rem) {
     .workspace-profile-text span:last-child { display: none; }
-    .list-filters select { max-width: 9rem; }
-    .workspace-table { min-width: 34rem; }
     .account-card dl div { grid-template-columns: 1fr; gap: .2rem; }
 }
 
@@ -309,4 +307,38 @@
     .account-directory .directory-account { grid-column: 1 / -1; width: 100%; }
     .account-directory .directory-actions { grid-column: 1 / -1; text-align: left; }
     .directory-actions > div { justify-content: flex-start; }
+}
+@media (max-width: 44rem) {
+    .list-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .75rem;
+    }
+    .list-filters .directory-search,
+    .list-filters .directory-search-button { grid-column: 1 / -1; }
+    .list-filters select { width: 100%; }
+    .list-filters input, .list-filters select { min-height: 2.75rem; font-size: 1rem; }
+    .directory-clear { align-self: end; }
+    .workspace-heading > .button { width: 100%; }
+    .account-directory .directory-actions {
+        padding-top: .65rem;
+        border-top: 1px solid var(--line);
+    }
+    .directory-actions > div { gap: .5rem; }
+    .directory-pagination { display: grid; justify-content: stretch; text-align: center; }
+    .directory-page-buttons {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: .5rem;
+    }
+    .directory-page-buttons button { min-height: 2.75rem; padding-inline: .5rem; }
+}
+
+@media (max-width: 26rem) {
+    .workspace-content { padding-inline: .75rem; }
+    .workspace-card { padding-inline: .75rem; }
+    .workspace-nav .brand { min-width: 0; gap: .45rem; font-size: .9rem; }
+    .workspace-nav .brand-mark { width: 2.1rem; height: 2.1rem; }
+    .workspace-nav .nav-logout { padding-inline: .65rem; }
+    .workspace-nav .workspace-profile { max-width: 8rem; }
 }

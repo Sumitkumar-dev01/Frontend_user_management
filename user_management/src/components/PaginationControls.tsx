@@ -18,11 +18,11 @@ export default function PaginationControls({ pagination, itemLabel, onPageChange
     if (!total) return null;
 
     return (
-        <nav aria-label="Pagination" className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <nav aria-label="Pagination" className="directory-pagination mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
             <p className="text-gray-600">
                 Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total} {itemLabel}
             </p>
-            <div className="flex items-center gap-3">
+            <div className="directory-page-buttons flex items-center gap-3">
                 <button type="button" disabled={!hasPreviousPage} onClick={() => onPageChange(page - 1)}
                     className="rounded border px-3 py-2 disabled:opacity-50">Previous</button>
                 <span>Page {page} of {totalPages}</span>

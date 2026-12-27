@@ -24,11 +24,11 @@ export default function DirectoryFilters({ query, onChange }: {
             event.preventDefault();
             onChange({ search: search.trim() || undefined });
         }}>
-            <label className="grow text-sm">Search by name or email
+            <label className="directory-search grow text-sm">Search by name or email
                 <input value={search} maxLength={100} onChange={event => setSearch(event.target.value)}
                     className="mt-1 block w-full rounded border p-2" />
             </label>
-            <button type="submit" className="button primary">Search</button>
+            <button type="submit" className="button primary directory-search-button">Search</button>
             <label className="text-sm">Status
                 <select value={query.isActive === undefined ? "" : String(query.isActive)}
                     onChange={event => onChange({ isActive: event.target.value ? event.target.value === "true" : undefined })}
@@ -52,7 +52,7 @@ export default function DirectoryFilters({ query, onChange }: {
                 </select>
             </label>
             {canClear && (
-                <button type="button" onClick={clearFilters} className="button landing-secondary">Clear filters</button>
+                <button type="button" onClick={clearFilters} className="button landing-secondary directory-clear">Clear filters</button>
             )}
         </form>
     );
